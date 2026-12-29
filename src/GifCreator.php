@@ -1,6 +1,6 @@
 <?php
 
-namespace NgatNgay;
+namespace Nightmare;
 
 use Exception;
 use GdImage;
@@ -55,7 +55,6 @@ class GifCreator
      * @var array (old: this->ERR)
      */
     private array $errors = [
-        'ERR00' => 'Does not supported function for only one image.',
         'ERR01' => 'Source is not a GIF image.',
         'ERR02' => 'You have to give resource image variables, image URL or image binary sources in $frames array.',
         'ERR03' => 'Does not make animation from animated GIF source.',
@@ -84,15 +83,11 @@ class GifCreator
      */
     public function create(array $frames = [], array $durations = [], int $loop = 0): string
     {
-        if (!is_array($frames) && !is_array($durations)) {
-            throw new Exception($this->version . ': ' . $this->errors['ERR00']);
-        }
-
         $this->loop = ($loop > -1) ? $loop : 0;
         $this->dis  = 2;
 
         for ($i = 0; $i < count($frames); $i++) {
-            if ($frames[$i] instanceof GdImage || is_resource($frames[$i])) { // Resource var
+            if ($frames[$i] instanceof GdImage) { // Resource var
 
                 $resourceImg = $frames[$i];
 
@@ -124,7 +119,7 @@ class GifCreator
                 $colour = imagecolortransparent($resourceImg);
             }
 
-            if (!str_starts_with((string) $this->frameSources[$i], 'GIF87a') && !str_starts_with((string) $this->frameSources[$i], 'GIF89a')) {
+            if (!str_starts_with($this->frameSources[$i], 'GIF87a') && !str_starts_with($this->frameSources[$i], 'GIF89a')) {
 
                 throw new Exception($this->version . ': ' . $i . ' ' . $this->errors['ERR01']);
             }
@@ -135,7 +130,7 @@ class GifCreator
 
                     case '!':
 
-                        if ((substr((string) $this->frameSources[$i], ($j + 3), 8)) == 'NETSCAPE') {
+                        if ((substr($this->frameSources[$i], ($j + 3), 8)) == 'NETSCAPE') {
 
                             throw new Exception($this->version . ': ' . $this->errors['ERR03'] . ' (' . ($i + 1) . ' source).');
                         }
@@ -180,7 +175,7 @@ class GifCreator
     /**
      * Add the header gif string in its source (old: GIFAddHeader)
      */
-    public function gifAddHeader()
+    public function gifAddHeader(): void
     {
         // $cmap = 0;
 
@@ -188,8 +183,8 @@ class GifCreator
 
             $cmap = 3 * (2 << (ord($this->frameSources[0][10]) & 0x07));
 
-            $this->gif .= substr((string) $this->frameSources[0], 6, 7);
-            $this->gif .= substr((string) $this->frameSources[0], 13, $cmap);
+            $this->gif .= substr($this->frameSources[0], 6, 7);
+            $this->gif .= substr($this->frameSources[0], 13, $cmap);
             $this->gif .= "!\377\13NETSCAPE2.0\3\1" . $this->encodeAsciiToChar($this->loop) . "\0";
         }
     }
@@ -200,18 +195,18 @@ class GifCreator
      * @param integer $i
      * @param integer $d
      */
-    public function addGifFrames(int $i, int $d)
+    public function addGifFrames(int $i, int $d): void
     {
         $Locals_str = 13 + 3 * (2 << (ord($this->frameSources[$i][10]) & 0x07));
 
-        $Locals_end = strlen((string) $this->frameSources[$i]) - $Locals_str - 1;
-        $Locals_tmp = substr((string) $this->frameSources[$i], $Locals_str, $Locals_end);
+        $Locals_end = strlen($this->frameSources[$i]) - $Locals_str - 1;
+        $Locals_tmp = substr($this->frameSources[$i], $Locals_str, $Locals_end);
 
         $Global_len = 2 << (ord($this->frameSources[0][10]) & 0x07);
         $Locals_len = 2 << (ord($this->frameSources[$i][10]) & 0x07);
 
-        $Global_rgb = substr((string) $this->frameSources[0], 13, 3 * (2 << (ord($this->frameSources[0][10]) & 0x07)));
-        $Locals_rgb = substr((string) $this->frameSources[$i], 13, 3 * (2 << (ord($this->frameSources[$i][10]) & 0x07)));
+        $Global_rgb = substr($this->frameSources[0], 13, 3 * (2 << (ord($this->frameSources[0][10]) & 0x07)));
+        $Locals_rgb = substr($this->frameSources[$i], 13, 3 * (2 << (ord($this->frameSources[$i][10]) & 0x07)));
 
         // $Locals_ext = "!\xF9\x04" . chr(($this->dis << 2) + 0)     . chr(($d >> 0) & 0xFF) . chr(($d >> 8) & 0xFF) . "\x0\x0";
         $Locals_ext = "!\xF9\x04" . chr((($this->dis << 2)) | 1 + 0) . chr(($d >> 0) & 0xFF) . chr(($d >> 8) & 0xFF) . "\x0\x0";
@@ -278,7 +273,7 @@ class GifCreator
     /**
      * Add the gif string footer char (old: GIFAddFooter)
      */
-    public function gifAddFooter()
+    public function gifAddFooter(): void
     {
         $this->gif .= ';';
     }
@@ -315,7 +310,7 @@ class GifCreator
      * @param $char
      * @return string
      */
-    public function encodeAsciiToChar($char): string
+    public function encodeAsciiToChar(int $char): string
     {
         return (chr($char & 0xFF) . chr(($char >> 8) & 0xFF));
     }
@@ -323,7 +318,7 @@ class GifCreator
     /**
      * Reset and clean the current object
      */
-    public function reset()
+    public function reset(): void
     {
         $this->frameSources = [];
         $this->gif      = 'GIF89a'; // the GIF header
