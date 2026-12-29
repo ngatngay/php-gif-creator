@@ -1,67 +1,77 @@
-# ================================
-# GifCreator
-# ================================
+# PHP GIF Creator
 
-GifCreator is a PHP class to create animated GIF from multiple images
+Create an animated GIF from a sequence of images with PHP and GD.
 
-### For what ?
+## Requirements
 
-This class helps you to create an animated GIF image: give multiple images and their duration and that's it !
+- PHP 8.1 or later
+- GD extension with GIF encoding support
 
-### Usage
+## Installation
 
-**1 - Creation:**
-
-```php
-// Create an array containing file paths, resource var (initialized with imagecreatefromXXX), 
-// image URLs or even binary code from image files.
-// All sorted in order to appear.
-$frames = array(
-    imagecreatefrompng("/../images/pic1.png"), // Resource var
-    "/../images/pic2.png", // Image file path
-    file_get_contents("/../images/pic3.jpg"), // Binary source code
-    'http://thisisafakedomain.com/images/pic4.jpg', // URL
-);
-
-// Create an array containing the duration (in millisecond) of each frames (in order too)
-$durations = array(40, 80, 40, 20);
-
-// Initialize and create the GIF !
-$gc = new GifCreator();
-$gc->create($frames, $durations, 5);
-```
-The 3rd parameter of create() method allows you to choose the number of loop of your animated gif before it stops.
-In the previous example, I chose 5 loops. Set 0 (zero) to get an infinite loop.
-
-**2 - Get the result:**
-
-You can now get the animated GIF binary:
-
-```php
-$gifBinary = $gc->getGif();
+```sh
+composer require ngatngay/php-gif-creator
 ```
 
-Then you can show it in the navigator:
+If you used the previous package, replace `ngatngay/gif-creator` in your Composer requirements and change imports from `NgatNgay\GifCreator` to `Nightmare\GifCreator`.
+
+## Usage
 
 ```php
-header('Content-type: image/gif');
-header('Content-Disposition: filename="butterfly.gif"');
-echo $gifBinary;
-exit;
+<?php
+
+use Nightmare\GifCreator;
+
+require __DIR__ . '/vendor/autoload.php';
+
+$frames = [
+    'image1.png',
+    'image2.png',
+    'image3.png',
+];
+
+$durations = [40, 80, 40];
+
+$creator = new GifCreator();
+$gif = $creator->create($frames, $durations, 0);
+
+file_put_contents('animated.gif', $gif);
 ```
 
-Or save it in a folder as a GIF:
+Call `$creator->reset()` before using the same instance to create another GIF.
+
+## Supported inputs
+
+Pass frames in playback order. You can mix these inputs in one array.
+
+- A `GdImage` object, such as the result of `imagecreatefrompng()`
+- A local image path
+- A trusted image URL when PHP allows remote file access
+- Raw image bytes
+
+The first frame determines the GIF dimensions and transparency. Prepare all frames at the same size and use a consistent transparent background.
+
+## Frame durations
+
+Supply one duration per frame in hundredths of a second. The example displays the first frame for 400 ms, the second for 800 ms and the third for 400 ms.
+
+## Loop
+
+The third argument to `create()` sets the GIF loop count. Pass `0` (the default) to loop indefinitely or a positive integer for a finite loop count.
+
+## Output
+
+Both `create()` and `getGif()` return the GIF bytes. To send the animation directly to a browser, replace the file write in the example with the following code.
 
 ```php
-file_put_contents('/myfolder/animated_picture.gif', $gifBinary);
+header('Content-Type: image/gif');
+echo $creator->getGif();
 ```
 
-### Behavior
+## Credits
 
-- The transparency is based on the first given frame. It will be saved only if you give multiple frames with same transparent background.
-- The dimensions of the generated GIF are based on the first frame. If you need to resize your frames to get the same dimension, you can use 
-this class: https://github.com/Sybio/ImageWorkshop
+Based on [GifCreator](https://github.com/Sybio/GifCreator) by Clément Guillemain (Sybio). The encoder reuses parts of `GIFEncoder.class.php` by László Zsidi.
 
-### About
+## License
 
-The class reuses some part of code of "GIFEncoder.class.php" by László Zsidi (thanks to him).
+The Composer metadata declares MIT. The original class header references the GNU GPL.

@@ -1,35 +1,30 @@
 {
-  "name": "ngatngay/gif-creator",
-  "type": "library",
-  "description": "PHP class that creates animated GIF from multiple images",
-  "keywords": [
-    "gif",
-    "animated",
-    "creation",
-    "encode",
-    "PHP"
-  ],
-  "homepage": "https://github.com/ngatngay/gif-creator",
-  "license": "MIT",
-  "authors": [
-    {
-      "name": "Clément Guillemain",
-      "homepage": "http://clementguillemain.fr",
-      "role": "Developer / Freelancer"
+    "name": "ngatngay/php-gif-creator",
+    "type": "library",
+    "description": "PHP class that creates animated GIF from multiple images",
+    "keywords": [
+        "gif",
+        "animated",
+        "creation",
+        "encode",
+        "PHP"
+    ],
+    "homepage": "https://github.com/ngatngay/php-gif-creator",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Clément Guillemain",
+            "homepage": "http://clementguillemain.fr",
+            "role": "Developer / Freelancer"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-gd": "*"
     },
-    {
-      "name": "NgatNgay",
-      "role": "Developer / Freelancer",
-      "homepage": "https://ngatngay.net"
+    "autoload": {
+        "psr-4": {
+            "Nightmare\\": "src/"
+        }
     }
-  ],
-  "require": {
-    "php": "^8.1",
-    "ext-gd": "*"
-  },
-  "autoload": {
-    "classmap": [
-      "src/"
-    ]
-  }
 }
