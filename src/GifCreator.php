@@ -1,6 +1,6 @@
 <?php
 
-namespace Nightmare;
+namespace LinhLung;
 
 use Exception;
 use GdImage;

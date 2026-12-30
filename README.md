@@ -13,14 +13,14 @@ Create an animated GIF from a sequence of images with PHP and GD.
 composer require ngatngay/php-gif-creator
 ```
 
-If you used the previous package, replace `ngatngay/gif-creator` in your Composer requirements and change imports from `NgatNgay\GifCreator` to `Nightmare\GifCreator`.
+If you used the previous package, replace `ngatngay/gif-creator` in your Composer requirements. Change imports from `NgatNgay\GifCreator` or `Nightmare\GifCreator` to `LinhLung\GifCreator`.
 
 ## Usage
 
 ```php
 <?php
 
-use Nightmare\GifCreator;
+use LinhLung\GifCreator;
 
 require __DIR__ . '/vendor/autoload.php';
 
